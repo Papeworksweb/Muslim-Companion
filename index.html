@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muslim Companion – Mobile</title>
+
+  <!-- =============================
+       MOBILE FIRST – STYLE PRO
+       Inspiré des apps islamiques modernes
+       ============================= -->
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #020617;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --accent: #22c55e;
+    }
+
+    body.dark {
+      --bg: #020617;
+      --card: #020617;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #22c55e;
+      --accent: #4ade80;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 80px; /* espace menu bas */
+    }
+
+    /* =============================
+       HEADER MOBILE
+       ============================= */
+    header {
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .theme-btn {
+      border: none;
+      background: var(--card);
+      padding: 10px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    /* =============================
+       CARTE PRINCIPALE – PROCHAINE PRIERE
+       ============================= */
+    .next-prayer {
+      margin: 0 20px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      border-radius: 24px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .next-prayer h2 {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .next-prayer .time {
+      font-size: 40px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    /* =============================
+       SECTIONS
+       ============================= */
+    section {
+      padding: 0 20px;
+    }
+
+    .section-title {
+      margin: 20px 0 10px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    /* =============================
+       LISTE HEURES DE PRIERE
+       ============================= */
+    .prayer-list {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+    }
+
+    .prayer-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .prayer-item:last-child {
+      border-bottom: none;
+    }
+
+    /* =============================
+       MENU BAS (BOTTOM NAV)
+       ============================= */
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    nav button.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =============================
+       HEADER
+       ============================= -->
+  <header>
+    <h1>🕌 Dakar</h1>
+    <button class="theme-btn" id="themeBtn">🌙</button>
+  </header>
+
+  <!-- =============================
+       PROCHAINE PRIERE
+       ============================= -->
+  <div class="next-prayer">
+    <h2>Prochaine prière</h2>
+    <div class="time" id="nextPrayer">--:--</div>
+    <p id="nextPrayerName">Chargement...</p>
+  </div>
+
+  <!-- =============================
+       HEURES DE PRIERE
+       ============================= -->
+  <section>
+    <div class="section-title">Heures de prière</div>
+    <div class="prayer-list">
+      <div class="prayer-item"><span>Fajr</span><span id="fajr">--:--</span></div>
+      <div class="prayer-item"><span>Dhuhr</span><span id="dhuhr">--:--</span></div>
+      <div class="prayer-item"><span>Asr</span><span id="asr">--:--</span></div>
+      <div class="prayer-item"><span>Maghrib</span><span id="maghrib">--:--</span></div>
+      <div class="prayer-item"><span>Isha</span><span id="isha">--:--</span></div>
+    </div>
+  </section>
+
+  <!-- =============================
+     PAGE QIBLA
+     ============================= -->
+<section id="qiblaPage" style="display:none;padding:20px;text-align:center">
+  <h2 style="margin-bottom:10px">🧭 Qibla</h2>
+  <p style="color:var(--muted)">Tourne ton téléphone</p>
+
+  <div id="compass"
+       style="
+         margin:30px auto;
+         width:220px;
+         height:220px;
+         border-radius:50%;
+         border:8px solid var(--primary);
+         display:flex;
+         align-items:center;
+         justify-content:center;
+       ">
+    <div id="needle"
+         style="
+           width:4px;
+           height:90px;
+           background:red;
+           transform-origin:bottom center;
+         ">
+    </div>
+  </div>
+
+  <p id="qiblaAngle">Direction vers la Kaaba : --°</p>
+</section>
+
+<!-- =============================
+     PAGE ADHKAR
+     ============================= -->
+<section id="adhkarPage" style="display:none;padding:20px">
+  <h2 style="margin-bottom:20px;text-align:center">📿 Adhkar</h2>
+
+ <!-- Choix type d'adhkar -->
+<div style="margin-bottom:20px;display:flex;gap:10px;">
+  <button class="adhkar-btn active" data-type="morning" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--primary);color:white;cursor:pointer;">🌅 Matin</button>
+  <button class="adhkar-btn" data-type="evening" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer;">🌙 Soir</button>
+  <button class="adhkar-btn" data-type="afterPrayer" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--muted);color:white;cursor:pointer;">🕌 Après prière</button>
+</div>
+
+<!-- Liste dynamique -->
+<ul id="adhkarList" style="list-style:none;padding:0;"></ul>
+
+</section>
+<style>
+    .adhkar-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  background: var(--muted);
+  color: white;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.adhkar-btn.active {
+  background: var(--primary);
+}
+</style>
+
+<!-- CORAN -->
+ <section id="coranPage" style="display:none;padding:20px">
+  <h2 style="margin-bottom:15px">📖 Coran</h2>
+
+  <!-- Recherche / Filtre -->
+  <input type="text" id="searchSurah" placeholder="Rechercher une sourate..."
+         style="width:100%;padding:10px;margin-bottom:15px;border-radius:8px;border:1px solid var(--muted);">
+
+  <!-- Liste dynamique des sourates -->
+  <ul id="coranList" style="list-style:none;padding:0;"></ul>
+
+  <!-- Détails de la sourate (initialement caché) -->
+  <div id="surahDetail" style="display:none; padding:15px; margin-top:20px; background:var(--card); border-radius:12px;">
+    <button id="backToList" style="margin-bottom:10px; padding:8px 12px; border:none; border-radius:8px; background:var(--primary); color:white; cursor:pointer;">← Retour à la liste</button>
+    <h3 id="surahTitle" style="text-align:right; font-size:20px; font-weight:bold; margin-bottom:10px;"></h3>
+    <div id="surahVerses" style="font-size:14px; color:var(--text); line-height:1.6;"></div>
+  </div>
+</section>
+
+  <!-- =============================
+       MENU BAS
+       ============================= -->
+  <nav>
+  <button class="active" data-page="home">Accueil</button>
+  <button data-page="qibla">Qibla</button>
+  <button data-page="adhkar">Adhkar</button>
+  <button data-page="coran">Coran</button>
+</nav>
+
+  <!-- =============================
+       JAVASCRIPT
+       ============================= -->
+  <script>
+    /* MODE SOMBRE */
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.onclick = () => document.body.classList.toggle('dark');
+
+    /* API HEURES DE PRIERE DAKAR */
+    fetch('https://api.aladhan.com/v1/timingsByCity?city=Dakar&country=Senegal&method=2')
+      .then(res => res.json())
+      .then(data => {
+        const t = data.data.timings;
+        const prayers = [
+          { name: 'Fajr', time: t.Fajr },
+          { name: 'Dhuhr', time: t.Dhuhr },
+          { name: 'Asr', time: t.Asr },
+          { name: 'Maghrib', time: t.Maghrib },
+          { name: 'Isha', time: t.Isha }
+        ];
+
+        // Affichage des heures
+        fajr.textContent = t.Fajr;
+        dhuhr.textContent = t.Dhuhr;
+        asr.textContent = t.Asr;
+        maghrib.textContent = t.Maghrib;
+        isha.textContent = t.Isha;
+
+        // Fonction pour trouver la prochaine prière
+        function updateNextPrayer() {
+          const now = new Date();
+          let next = null;
+
+          for (let p of prayers) {
+            const [h, m] = p.time.split(':');
+            const prayerDate = new Date();
+            prayerDate.setHours(h, m, 0, 0);
+
+            if (prayerDate > now) {
+              next = { name: p.name, date: prayerDate };
+              break;
+            }
+          }
+
+          // Si toutes les prières sont passées → Fajr du lendemain
+          if (!next) {
+            const [h, m] = prayers[0].time.split(':');
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(h, m, 0, 0);
+            next = { name: 'Fajr', date: tomorrow };
+          }
+
+          const diff = next.date - now;
+          const hours = String(Math.floor(diff / 3600000)).padStart(2, '0');
+          const minutes = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          const seconds = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+
+          nextPrayer.textContent = `${hours}:${minutes}:${seconds}`;
+          nextPrayerName.textContent = next.name;
+        }
+
+        updateNextPrayer();
+        setInterval(updateNextPrayer, 1000);
+      });
+
+      /* =============================
+   QIBLA – DIRECTION KAABA
+   ============================= */
+
+// Coordonnées
+const KAABA_LAT = 21.4225;
+const KAABA_LNG = 39.8262;
+const DAKAR_LAT = 14.7167;
+const DAKAR_LNG = -17.4677;
+
+// Calcul angle Qibla
+function getQiblaAngle(lat, lng) {
+  const φ1 = lat * Math.PI / 180;
+  const φ2 = KAABA_LAT * Math.PI / 180;
+  const Δλ = (KAABA_LNG - lng) * Math.PI / 180;
+
+  const y = Math.sin(Δλ);
+  const x = Math.cos(φ1) * Math.tan(φ2) - Math.sin(φ1) * Math.cos(Δλ);
+  let θ = Math.atan2(y, x) * 180 / Math.PI;
+  return (θ + 360) % 360;
+}
+
+const qiblaAngle = getQiblaAngle(DAKAR_LAT, DAKAR_LNG);
+document.getElementById("qiblaAngle").textContent =
+  "Direction vers la Kaaba : " + Math.round(qiblaAngle) + "°";
+
+// Boussole téléphone
+window.addEventListener("deviceorientation", (event) => {
+  if (event.alpha !== null) {
+    const rotation = qiblaAngle - event.alpha;
+    document.getElementById("needle").style.transform =
+      `rotate(${rotation}deg)`;
+  }
+});
+
+/* =============================
+   NAVIGATION MOBILE
+   ============================= */
+
+// Home content = uniquement le contenu central, header reste toujours visible
+const homeElements = [
+  document.querySelector('.next-prayer'),
+  document.querySelector('section:not([id])') // section Accueil uniquement
+];
+
+const pages = {
+  home: homeElements,
+  qibla: [document.getElementById('qiblaPage')],
+  adhkar: [document.getElementById('adhkarPage')],
+  coran: [document.getElementById('coranPage')]
+};
+
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    // activer bouton
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // cacher toutes les pages
+    Object.values(pages).flat().forEach(el => {
+      if (el) el.style.display = 'none'; // <- sécurité
+    });
+
+    // afficher la page choisie
+    const page = pages[btn.dataset.page];
+    if (page) page.forEach(el => { if (el) el.style.display = 'block'; });
+  });
+});
+
+/* =============================
+   ADHKAR DYNAMIQUES – MULTI-PERIODE
+   ============================= */
+const adhkarData = {
+  morning: [
+    { arab: "سُبْحَانَ اللّٰه", fr: "SubhanAllah", count: "33x", description: "Gloire à Allah le matin", benefit: "Purifie le cœur et augmente la gratitude" },
+    { arab: "ٱلْحَمْدُ لِلّٰهِ", fr: "Alhamdulillah", count: "33x", description: "Louange à Allah", benefit: "Rappelle la reconnaissance et la satisfaction" },
+    { arab: "ٱللّٰهُ أَكْبَر", fr: "Allahu Akbar", count: "34x", description: "Allah est le plus Grand", benefit: "Renforce la foi et l’humilité" },
+    { arab: "آية الكرسي", fr: "Ayat Al-Kursi", count: "", description: "Verset puissant du Coran", benefit: "Protection contre le mal et la tristesse" }
+  ],
+  evening: [
+    { arab: "سُبْحَانَ اللّٰه", fr: "SubhanAllah", count: "33x", description: "Gloire à Allah le soir", benefit: "Purifie l’esprit avant le sommeil" },
+    { arab: "ٱلْحَمْدُ لِلّٰهِ", fr: "Alhamdulillah", count: "33x", description: "Louange pour les bienfaits du jour", benefit: "Remercie Allah pour la journée" },
+    { arab: "ٱللّٰهُ أَكْبَر", fr: "Allahu Akbar", count: "34x", description: "Allah est le plus Grand", benefit: "Renforce la foi et la protection spirituelle" },
+    { arab: "أدعية المساء", fr: "Duas du soir", count: "", description: "Prières pour la nuit", benefit: "Protection et apaisement pendant le sommeil" }
+  ],
+  afterPrayer: [
+    { arab: "أَسْتَغْفِرُ اللّٰه", fr: "Astaghfirullah", count: "3x", description: "Demande de pardon après la prière", benefit: "Efface les péchés et purifie le cœur" },
+    { arab: "لَا إِلٰهَ إِلَّا اللّٰه", fr: "La ilaha illallah", count: "3x", description: "Rappel de l’unicité d’Allah", benefit: "Renforce la foi" },
+    { arab: "صلوا على النبي ﷺ", fr: "Salawat sur le Prophète ﷺ", count: "", description: "Envoyer des bénédictions", benefit: "Augmente l’amour pour le Prophète et attire les bénédictions" }
+  ]
+};
+
+// Fonction pour afficher les adhkars
+function showAdhkar(type) {
+  const list = document.getElementById("adhkarList");
+  list.innerHTML = ""; // vider la liste
+  adhkarData[type].forEach(item => {
+    const li = document.createElement("li");
+    li.style.padding = "14px";
+    li.style.marginBottom = "12px";
+    li.style.borderRadius = "14px";
+    li.style.boxShadow = "0 3px 8px rgba(0,0,0,0.08)";
+    li.style.background = "var(--card)";
+    li.style.transition = "transform 0.2s, box-shadow 0.2s";
+    li.style.cursor = "pointer";
+
+    li.onmouseover = () => {
+      li.style.transform = "translateY(-3px)";
+      li.style.boxShadow = "0 6px 14px rgba(0,0,0,0.15)";
+    };
+    li.onmouseout = () => {
+      li.style.transform = "translateY(0)";
+      li.style.boxShadow = "0 3px 8px rgba(0,0,0,0.08)";
+    };
+
+    li.innerHTML = `
+      <div style="font-size:18px; font-weight:bold; margin-bottom:4px; text-align:right;">${item.arab} ${item.count}</div>
+      <div style="font-size:14px; color:var(--text); margin-bottom:4px;">${item.fr}</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">${item.description}</div>
+      <div style="font-size:13px; color:var(--accent); font-style:italic;">Bienfait: ${item.benefit}</div>
+    `;
+    list.appendChild(li);
+  });
+}
+
+// Initialisation
+showAdhkar("morning");
+
+// Gestion boutons
+document.querySelectorAll(".adhkar-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".adhkar-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    showAdhkar(btn.dataset.type);
+  });
+});
+
+/* =============================
+   CORAN – LISTE ET DETAILS
+   ============================= */
+const coranList = document.getElementById("coranList");
+const searchInput = document.getElementById("searchSurah");
+const surahDetail = document.getElementById("surahDetail");
+const surahTitle = document.getElementById("surahTitle");
+const surahVerses = document.getElementById("surahVerses");
+const backToList = document.getElementById("backToList");
+
+let allSurahs = [];
+
+// Charger toutes les sourates
+async function loadSurahList() {
+  try {
+    const res = await fetch('https://api.alquran.cloud/v1/surah'); // API publique
+    const data = await res.json();
+    allSurahs = data.data; // liste des 114 sourates
+
+    displaySurahList(allSurahs);
+  } catch (err) {
+    coranList.innerHTML = "<li>Impossible de charger les sourates</li>";
+    console.error(err);
+  }
+}
+
+// Afficher la liste (filtrable)
+function displaySurahList(surahs) {
+  coranList.innerHTML = "";
+  surahs.forEach(s => {
+    const li = document.createElement("li");
+    li.style.padding = "12px";
+    li.style.marginBottom = "8px";
+    li.style.borderRadius = "10px";
+    li.style.background = "var(--card)";
+    li.style.cursor = "pointer";
+    li.innerHTML = `
+      <div style="font-weight:bold; text-align:right">${s.name}</div>
+      <div style="font-size:12px; color:var(--muted)">${s.englishName}</div>
+    `;
+    li.onclick = () => openSurah(s.number);
+    coranList.appendChild(li);
+  });
+}
+
+// Filtrer les sourates au fur et à mesure que l'utilisateur tape
+searchInput.addEventListener("input", () => {
+  const query = searchInput.value.toLowerCase();
+  const filtered = allSurahs.filter(s => 
+    s.name.toLowerCase().includes(query) || s.englishName.toLowerCase().includes(query)
+  );
+  displaySurahList(filtered);
+});
+
+// Ouvrir une sourate pour voir les versets
+async function openSurah(number) {
+  try {
+    // Versets en arabe
+    const resAr = await fetch(`https://api.alquran.cloud/v1/surah/${number}/ar.alafasy`);
+    const dataAr = await resAr.json();
+
+    // Traduction française
+    const resFr = await fetch(`https://api.alquran.cloud/v1/surah/${number}/fr.quran`);
+    const dataFr = await resFr.json();
+
+    surahTitle.textContent = `${dataAr.data.englishName} – ${dataAr.data.name}`;
+    surahVerses.innerHTML = "";
+
+    dataAr.data.ayahs.forEach((a, i) => {
+      const ayahDiv = document.createElement("div");
+      ayahDiv.style.marginBottom = "12px";
+
+      ayahDiv.innerHTML = `
+        <div style="font-size:18px; text-align:right; color:var(--text)">${a.text}</div>
+        <div style="font-size:14px; color:var(--muted)">${dataFr.data.ayahs[i].text}</div>
+      `;
+
+      surahVerses.appendChild(ayahDiv);
+    });
+
+    surahDetail.style.display = "block";
+    coranList.style.display = "none";
+    searchInput.style.display = "none";
+
+  } catch (err) {
+    surahVerses.innerHTML = "<p>Impossible de charger les versets</p>";
+    console.error(err);
+  }
+}
+
+// Bouton retour
+backToList.addEventListener("click", () => {
+  surahDetail.style.display = "none";
+  coranList.style.display = "block";
+  searchInput.style.display = "block";
+});
+
+// Charger la liste au départ
+loadSurahList();
+  </script>
+
+</body>
+</html>
