@@ -218,35 +218,51 @@
      PAGE ADHKAR
      ============================= -->
 <section id="adhkarPage" style="display:none;padding:20px">
-  <h2 style="margin-bottom:20px;text-align:center">📿 Adhkar</h2>
+  <h2 style="margin-bottom:15px">📿 Adhkar</h2>
 
- <!-- Choix type d'adhkar -->
-<div style="margin-bottom:20px;display:flex;gap:10px;">
-  <button class="adhkar-btn active" data-type="morning" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--primary);color:white;cursor:pointer;">🌅 Matin</button>
-  <button class="adhkar-btn" data-type="evening" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--accent);color:white;cursor:pointer;">🌙 Soir</button>
-  <button class="adhkar-btn" data-type="afterPrayer" style="flex:1;padding:10px;border-radius:8px;border:none;background:var(--muted);color:white;cursor:pointer;">🕌 Après prière</button>
+<!-- Choix période -->
+<div style="display:flex;gap:10px;margin-bottom:20px">
+  <button class="adhkar-btn active" data-type="morning">🌅 Matin</button>
+  <button class="adhkar-btn" data-type="evening">🌇 Soir</button>
+  <button class="adhkar-btn" data-type="afterPrayer">🕌 Après prière</button>
 </div>
 
-<!-- Liste dynamique -->
-<ul id="adhkarList" style="list-style:none;padding:0;"></ul>
+<!-- Carte Dhikr -->
+<div id="adhkarCard"
+     style="background:var(--card);padding:20px;border-radius:16px;text-align:center">
+
+  <p id="dhikrArabic" style="font-size:26px;text-align:right;margin-bottom:10px"></p>
+  <p id="dhikrTranslit" style="color:var(--muted);margin-bottom:10px"></p>
+  <p id="dhikrFr" style="margin-bottom:20px"></p>
+
+  <div style="font-size:32px;font-weight:bold;margin-bottom:10px">
+    <span id="dhikrCount">0</span> /
+    <span id="dhikrMax">33</span>
+  </div>
+
+  <button id="dhikrTap"
+          style="width:100%;padding:14px;border:none;border-radius:12px;
+                 background:var(--primary);color:white;font-size:18px">
+    Tap pour dhikr
+  </button>
+</div>
 
 </section>
 <style>
     .adhkar-btn {
-  flex: 1;
-  padding: 12px;
-  border-radius: 12px;
-  border: none;
-  cursor: pointer;
-  background: var(--muted);
-  color: white;
-  font-weight: 600;
-  transition: all 0.2s;
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:var(--card);
+  cursor:pointer;
 }
 
 .adhkar-btn.active {
-  background: var(--primary);
+  background:var(--primary);
+  color:white;
 }
+
 </style>
 
 <!-- CORAN -->
@@ -283,8 +299,15 @@
        ============================= -->
   <script>
     /* MODE SOMBRE */
-    const themeBtn = document.getElementById('themeBtn');
-    themeBtn.onclick = () => document.body.classList.toggle('dark');
+   const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.addEventListener("click", () => {
+  const isDark = document.body.classList.toggle("dark");
+
+  // changer l’icône
+  themeBtn.textContent = isDark ? "☀️" : "🌙";
+});
+
 
     /* API HEURES DE PRIERE DAKAR */
     fetch('https://api.aladhan.com/v1/timingsByCity?city=Dakar&country=Senegal&method=2')
@@ -414,172 +437,329 @@ document.querySelectorAll('nav button').forEach(btn => {
 });
 
 /* =============================
-   ADHKAR DYNAMIQUES – MULTI-PERIODE
+   ADHKAR PRO – CONTENU + COMPTEUR
    ============================= */
+
 const adhkarData = {
   morning: [
-    { arab: "سُبْحَانَ اللّٰه", fr: "SubhanAllah", count: "33x", description: "Gloire à Allah le matin", benefit: "Purifie le cœur et augmente la gratitude" },
-    { arab: "ٱلْحَمْدُ لِلّٰهِ", fr: "Alhamdulillah", count: "33x", description: "Louange à Allah", benefit: "Rappelle la reconnaissance et la satisfaction" },
-    { arab: "ٱللّٰهُ أَكْبَر", fr: "Allahu Akbar", count: "34x", description: "Allah est le plus Grand", benefit: "Renforce la foi et l’humilité" },
-    { arab: "آية الكرسي", fr: "Ayat Al-Kursi", count: "", description: "Verset puissant du Coran", benefit: "Protection contre le mal et la tristesse" }
+    {
+      ar: "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+      tr: "A‘udhu billahi mina sh-shayṭāni r-rajīm",
+      fr: "Je cherche protection auprès d’Allah contre le diable",
+      max: 1
+    },
+    {
+      ar: "آيَةُ الْكُرْسِيِّ",
+      tr: "Ayat al-Kursi",
+      fr: "Verset du Trône (Sourate Al-Baqara, v.255)",
+      max: 1
+    },
+    {
+      ar: "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ",
+      tr: "Qul huwa Allahu ahad",
+      fr: "Sourate Al-Ikhlas",
+      max: 3
+    },
+    {
+      ar: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
+      tr: "Qul a‘udhu bi rabbil-falaq",
+      fr: "Sourate Al-Falaq",
+      max: 3
+    },
+    {
+      ar: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+      tr: "Qul a‘udhu bi rabbin-nas",
+      fr: "Sourate An-Nas",
+      max: 3
+    },
+    {
+      ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ",
+      tr: "Asbahna wa asbahal-mulku lillah",
+      fr: "Nous entrons dans le matin et la royauté appartient à Allah",
+      max: 1
+    },
+    {
+      ar: "سُبْحَانَ ٱللَّٰهِ وَبِحَمْدِهِ",
+      tr: "SubhanAllahi wa bihamdih",
+      fr: "Gloire et louange à Allah",
+      max: 100
+    }
   ],
+
   evening: [
-    { arab: "سُبْحَانَ اللّٰه", fr: "SubhanAllah", count: "33x", description: "Gloire à Allah le soir", benefit: "Purifie l’esprit avant le sommeil" },
-    { arab: "ٱلْحَمْدُ لِلّٰهِ", fr: "Alhamdulillah", count: "33x", description: "Louange pour les bienfaits du jour", benefit: "Remercie Allah pour la journée" },
-    { arab: "ٱللّٰهُ أَكْبَر", fr: "Allahu Akbar", count: "34x", description: "Allah est le plus Grand", benefit: "Renforce la foi et la protection spirituelle" },
-    { arab: "أدعية المساء", fr: "Duas du soir", count: "", description: "Prières pour la nuit", benefit: "Protection et apaisement pendant le sommeil" }
+    {
+      ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ",
+      tr: "Amsayna wa amsal-mulku lillah",
+      fr: "Nous entrons dans le soir et la royauté appartient à Allah",
+      max: 1
+    },
+    {
+      ar: "آيَةُ الْكُرْسِيِّ",
+      tr: "Ayat al-Kursi",
+      fr: "Verset du Trône",
+      max: 1
+    },
+    {
+      ar: "قُلْ هُوَ ٱللَّٰهُ أَحَدٌ",
+      tr: "Qul huwa Allahu ahad",
+      fr: "Sourate Al-Ikhlas",
+      max: 3
+    },
+    {
+      ar: "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
+      tr: "Qul a‘udhu bi rabbil-falaq",
+      fr: "Sourate Al-Falaq",
+      max: 3
+    },
+    {
+      ar: "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+      tr: "Qul a‘udhu bi rabbin-nas",
+      fr: "Sourate An-Nas",
+      max: 3
+    },
+    {
+      ar: "اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا",
+      tr: "Allahumma bismika amutu wa ahya",
+      fr: "Ô Allah, en Ton nom je meurs et je vis",
+      max: 1
+    }
   ],
+
   afterPrayer: [
-    { arab: "أَسْتَغْفِرُ اللّٰه", fr: "Astaghfirullah", count: "3x", description: "Demande de pardon après la prière", benefit: "Efface les péchés et purifie le cœur" },
-    { arab: "لَا إِلٰهَ إِلَّا اللّٰه", fr: "La ilaha illallah", count: "3x", description: "Rappel de l’unicité d’Allah", benefit: "Renforce la foi" },
-    { arab: "صلوا على النبي ﷺ", fr: "Salawat sur le Prophète ﷺ", count: "", description: "Envoyer des bénédictions", benefit: "Augmente l’amour pour le Prophète et attire les bénédictions" }
+    {
+      ar: "أَسْتَغْفِرُ ٱللَّٰهَ",
+      tr: "Astaghfirullah",
+      fr: "Je demande pardon à Allah",
+      max: 3
+    },
+    {
+      ar: "اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ",
+      tr: "Allahumma anta as-salam wa minka as-salam",
+      fr: "Ô Allah, Tu es la Paix et de Toi vient la paix",
+      max: 3
+    },
+    {
+      ar: "سُبْحَانَ ٱللَّٰهِ",
+      tr: "SubhanAllah",
+      fr: "Gloire à Allah",
+      max: 33
+    },
+    {
+      ar: "ٱلْحَمْدُ لِلَّٰهِ",
+      tr: "Alhamdulillah",
+      fr: "Louange à Allah",
+      max: 33
+    },
+    {
+      ar: "ٱللَّٰهُ أَكْبَرُ",
+      tr: "Allahu Akbar",
+      fr: "Allah est le Plus Grand",
+      max: 34
+    },
+    {
+      ar: "لَا إِلَٰهَ إِلَّا ٱللَّٰهُ وَحْدَهُ",
+      tr: "La ilaha illa Allah wahdah",
+      fr: "Nul n’est digne d’adoration sauf Allah",
+      max: 1
+    }
   ]
 };
 
-// Fonction pour afficher les adhkars
-function showAdhkar(type) {
-  const list = document.getElementById("adhkarList");
-  list.innerHTML = ""; // vider la liste
-  adhkarData[type].forEach(item => {
-    const li = document.createElement("li");
-    li.style.padding = "14px";
-    li.style.marginBottom = "12px";
-    li.style.borderRadius = "14px";
-    li.style.boxShadow = "0 3px 8px rgba(0,0,0,0.08)";
-    li.style.background = "var(--card)";
-    li.style.transition = "transform 0.2s, box-shadow 0.2s";
-    li.style.cursor = "pointer";
+let currentList = adhkarData.morning;
+let currentIndex = 0;
+let count = 0;
 
-    li.onmouseover = () => {
-      li.style.transform = "translateY(-3px)";
-      li.style.boxShadow = "0 6px 14px rgba(0,0,0,0.15)";
-    };
-    li.onmouseout = () => {
-      li.style.transform = "translateY(0)";
-      li.style.boxShadow = "0 3px 8px rgba(0,0,0,0.08)";
-    };
+// éléments
+const ar = document.getElementById("dhikrArabic");
+const tr = document.getElementById("dhikrTranslit");
+const fr = document.getElementById("dhikrFr");
+const countEl = document.getElementById("dhikrCount");
+const maxEl = document.getElementById("dhikrMax");
+const tapBtn = document.getElementById("dhikrTap");
 
-    li.innerHTML = `
-      <div style="font-size:18px; font-weight:bold; margin-bottom:4px; text-align:right;">${item.arab} ${item.count}</div>
-      <div style="font-size:14px; color:var(--text); margin-bottom:4px;">${item.fr}</div>
-      <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">${item.description}</div>
-      <div style="font-size:13px; color:var(--accent); font-style:italic;">Bienfait: ${item.benefit}</div>
-    `;
-    list.appendChild(li);
-  });
+// afficher dhikr
+function renderDhikr() {
+  const d = currentList[currentIndex];
+  ar.textContent = d.ar;
+  tr.textContent = d.tr;
+  fr.textContent = d.fr;
+  count = 0;
+  countEl.textContent = 0;
+  maxEl.textContent = d.max;
 }
 
-// Initialisation
-showAdhkar("morning");
+// tap compteur
+tapBtn.onclick = () => {
+  count++;
+  countEl.textContent = count;
 
-// Gestion boutons
+  if (count >= currentList[currentIndex].max) {
+    currentIndex++;
+    if (currentIndex >= currentList.length) {
+      currentIndex = 0;
+    }
+    renderDhikr();
+  }
+};
+
+// boutons période
 document.querySelectorAll(".adhkar-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
+  btn.onclick = () => {
     document.querySelectorAll(".adhkar-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    showAdhkar(btn.dataset.type);
-  });
+
+    currentList = adhkarData[btn.dataset.type];
+    currentIndex = 0;
+    renderDhikr();
+  };
 });
 
+// init
+renderDhikr();
+
 /* =============================
-   CORAN – LISTE ET DETAILS
+   CORAN – SOURATES + VERSETS
    ============================= */
+
 const coranList = document.getElementById("coranList");
-const searchInput = document.getElementById("searchSurah");
-const surahDetail = document.getElementById("surahDetail");
-const surahTitle = document.getElementById("surahTitle");
-const surahVerses = document.getElementById("surahVerses");
-const backToList = document.getElementById("backToList");
+const searchSurah = document.getElementById("searchSurah");
 
-let allSurahs = [];
+let surahs = [];
 
-// Charger toutes les sourates
-async function loadSurahList() {
-  try {
-    const res = await fetch('https://api.alquran.cloud/v1/surah'); // API publique
-    const data = await res.json();
-    allSurahs = data.data; // liste des 114 sourates
+// Charger les sourates
+fetch("https://api.alquran.cloud/v1/surah")
+  .then(res => res.json())
+  .then(data => {
+    surahs = data.data;
+    renderSurahs(surahs);
+  });
 
-    displaySurahList(allSurahs);
-  } catch (err) {
-    coranList.innerHTML = "<li>Impossible de charger les sourates</li>";
-    console.error(err);
-  }
-}
-
-// Afficher la liste (filtrable)
-function displaySurahList(surahs) {
+function renderSurahs(list) {
   coranList.innerHTML = "";
-  surahs.forEach(s => {
+
+  list.forEach(surah => {
     const li = document.createElement("li");
     li.style.padding = "12px";
-    li.style.marginBottom = "8px";
-    li.style.borderRadius = "10px";
-    li.style.background = "var(--card)";
+    li.style.borderBottom = "1px solid rgba(0,0,0,0.1)";
     li.style.cursor = "pointer";
+
     li.innerHTML = `
-      <div style="font-weight:bold; text-align:right">${s.name}</div>
-      <div style="font-size:12px; color:var(--muted)">${s.englishName}</div>
+      <strong>${surah.number}. ${surah.englishName}</strong><br>
+      <span style="color:var(--muted)">${surah.name}</span>
     `;
-    li.onclick = () => openSurah(s.number);
+
+    li.onclick = () => loadSurah(surah.number, surah.englishName);
+
     coranList.appendChild(li);
   });
 }
 
-// Filtrer les sourates au fur et à mesure que l'utilisateur tape
-searchInput.addEventListener("input", () => {
-  const query = searchInput.value.toLowerCase();
-  const filtered = allSurahs.filter(s => 
-    s.name.toLowerCase().includes(query) || s.englishName.toLowerCase().includes(query)
-  );
-  displaySurahList(filtered);
-});
+////////////////////////////////////////////////////////////////////////////////////
+function loadSurah(number, name) {
+  coranList.innerHTML = `<h3 style="margin-bottom:10px">${name}</h3>`;
 
-// Ouvrir une sourate pour voir les versets
-async function openSurah(number) {
-  try {
-    // Versets en arabe
-    const resAr = await fetch(`https://api.alquran.cloud/v1/surah/${number}/ar.alafasy`);
-    const dataAr = await resAr.json();
+  Promise.all([
+    fetch(`https://api.alquran.cloud/v1/surah/${number}/ar.alafasy`),
+    fetch(`https://api.alquran.cloud/v1/surah/${number}/fr.hamidullah`),
+    fetch(`https://api.alquran.cloud/v1/surah/${number}/en.transliteration`)
+  ])
+  .then(responses => Promise.all(responses.map(r => r.json())))
+  .then(([ar, fr, tr]) => {
 
-    // Traduction française
-    const resFr = await fetch(`https://api.alquran.cloud/v1/surah/${number}/fr.quran`);
-    const dataFr = await resFr.json();
+    ar.data.ayahs.forEach((ayah, i) => {
+      const div = document.createElement("div");
+      div.style.marginBottom = "20px";
+      div.style.background = "var(--card)";
+      div.style.padding = "15px";
+      div.style.borderRadius = "12px";
 
-    surahTitle.textContent = `${dataAr.data.englishName} – ${dataAr.data.name}`;
-    surahVerses.innerHTML = "";
+     div.innerHTML = `
+  <div style="display:flex;align-items:flex-start;gap:10px">
+    
+   <button
+  class="ayah-play"
+  onclick="playAyah('${ayah.audio}', this)"
+  style="
+    border:none;
+    background:var(--primary);
+    color:white;
+    border-radius:50%;
+    width:36px;
+    height:36px;
+    font-size:16px;
+    cursor:pointer;
+    flex-shrink:0;
+  "
+>▶️</button>
 
-    dataAr.data.ayahs.forEach((a, i) => {
-      const ayahDiv = document.createElement("div");
-      ayahDiv.style.marginBottom = "12px";
 
-      ayahDiv.innerHTML = `
-        <div style="font-size:18px; text-align:right; color:var(--text)">${a.text}</div>
-        <div style="font-size:14px; color:var(--muted)">${dataFr.data.ayahs[i].text}</div>
-      `;
+    <div style="flex:1">
+      <p style="font-size:22px;text-align:right">${ayah.text}</p>
+      <p style="margin-top:6px;color:var(--muted)">
+        ${tr.data.ayahs[i].text}
+      </p>
+      <p style="margin-top:6px">
+        ${fr.data.ayahs[i].text}
+      </p>
+    </div>
 
-      surahVerses.appendChild(ayahDiv);
+  </div>
+`;
+
+      coranList.appendChild(div);
     });
-
-    surahDetail.style.display = "block";
-    coranList.style.display = "none";
-    searchInput.style.display = "none";
-
-  } catch (err) {
-    surahVerses.innerHTML = "<p>Impossible de charger les versets</p>";
-    console.error(err);
-  }
+  });
 }
 
-// Bouton retour
-backToList.addEventListener("click", () => {
-  surahDetail.style.display = "none";
-  coranList.style.display = "block";
-  searchInput.style.display = "block";
+///////////////////////////////////////////////////////////////////
+searchSurah.addEventListener("input", () => {
+  const value = searchSurah.value.toLowerCase();
+  const filtered = surahs.filter(s =>
+    s.englishName.toLowerCase().includes(value) ||
+    s.name.includes(value)
+  );
+  renderSurahs(filtered);
 });
 
-// Charger la liste au départ
-loadSurahList();
+/* =============================
+   AUDIO GLOBAL (PRO)
+   ============================= */
+const audioPlayer = new Audio();
+let currentAyahBtn = null;
+
+let ayahButtons = [];
+let currentAyahIndex = -1;
+
+function playAyah(audioUrl, btn) {
+  ayahButtons = Array.from(document.querySelectorAll(".ayah-play"));
+  currentAyahIndex = ayahButtons.indexOf(btn);
+
+  if (currentAyahBtn === btn && !audioPlayer.paused) {
+    audioPlayer.pause();
+    btn.textContent = "▶️";
+    return;
+  }
+
+  if (currentAyahBtn) {
+    currentAyahBtn.textContent = "▶️";
+  }
+
+  audioPlayer.src = audioUrl;
+  audioPlayer.play();
+
+  btn.textContent = "⏸️";
+  currentAyahBtn = btn;
+
+  audioPlayer.onended = () => {
+    btn.textContent = "▶️";
+
+    const nextIndex = currentAyahIndex + 1;
+    if (ayahButtons[nextIndex]) {
+      ayahButtons[nextIndex].click();
+    }
+  };
+}
+
   </script>
 
 </body>
